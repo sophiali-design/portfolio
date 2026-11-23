@@ -21,6 +21,14 @@
   const [halo, hctx] = mk();     // wider soft mask: where characters may appear
   const [sample, sctx] = mk();   // one pixel per character cell (photo colour)
   const [hs, hsctx] = mk();      // one pixel per character cell (halo + fade)
+  // the uneven edge: fixed values so the characters land the same way on every visit
+  const BLOT = [[3.5218, 0.3061, 0.0602, 0.0467], [4.1610, 5.0343, 0.0783, 0.0708], [0.7732, 5.2775, 0.0657, 0.0455], [4.8667, 6.7260, 0.1200, 0.0553]];
+  const rng = (seed) => () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   let W = 0, H = 0, dpr = 1, cellW = 6, cellH = 10, cols = 0, rows = 0;
   let pix = null, perP = null, halP = null, fadeP = null, phase = new Float32Array(0), blot = new Float32Array(0), ready = false;
 
@@ -72,13 +80,13 @@
     hsctx.clearRect(0, 0, cols, rows);
     hsctx.drawImage(base, 0, 0, cols, rows);
     fadeP = hsctx.getImageData(0, 0, cols, rows).data;
-    phase = new Float32Array(cols * rows).map(() => Math.random());
+    const pr = rng(18);   // fixed too, so the shimmer pattern is the same each visit
+    phase = new Float32Array(cols * rows).map(() => pr());
     // low-frequency blotches so the dissolving edge is uneven, like the leaves
     blot = new Float32Array(cols * rows);
-    const seeds = Array.from({ length: 4 }, () => [Math.random() * 6.28, Math.random() * 6.28, 0.05 + Math.random() * 0.07, 0.03 + Math.random() * 0.05]);
     for (let y = 0; y < rows; y += 1) for (let x = 0; x < cols; x += 1) {
       let v = 0;
-      for (const [a, b, fx, fy] of seeds) v += Math.sin(x * fx + a) * Math.cos(y * fy + b);
+      for (const [a, b, fx, fy] of BLOT) v += Math.sin(x * fx + a) * Math.cos(y * fy + b);
       blot[y * cols + x] = v / 4;
     }
     ready = true;
