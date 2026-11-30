@@ -2,14 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Front page: keep everything hidden until the name, text and wall are all ready, then show them together.
+      document.documentElement.classList.add("intro-loading");
+      setTimeout(() => document.documentElement.classList.remove("intro-loading"), 6000);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Sophia Li — product and interaction designer exploring creativity, design, and technology." />
     <title>Sophia Li — Design Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="image" href="assets/intro-cyanotype.jpg?v=2" fetchpriority="high" />
+    <link rel="preload" as="script" href="intro-b.js?v=5" />
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/spacemono/v17/i7dMIFZifjKcF5UAWdDRaPpZUFWaHi6WZ3Q.woff2" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=62" />
-    <link rel="stylesheet" href="intro-shadow.css?v=7" />
+    <link rel="stylesheet" href="intro-shadow.css?v=8" />
     <link rel="stylesheet" href="cursor.css?v=6" />
     <link rel="stylesheet" href="about-shadow.css?v=12" />
     <link rel="stylesheet" href="staso.css?v=13" />
@@ -656,7 +665,7 @@
         const pick = new URLSearchParams(location.search).get("intro") === "a" ? "a" : "b";
         document.documentElement.dataset.intro = pick;
         const s = document.createElement("script");
-        s.src = `intro-${pick}.js?v=4`;
+        s.src = `intro-${pick}.js?v=5`;
         document.body.append(s);
       })();
     </script>

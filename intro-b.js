@@ -17,9 +17,12 @@
   const [nameMask, nameCtx] = make();  // the name, one pixel per character cell
 
   const source = new Image();
-  source.src = "assets/intro-cyanotype.jpg";
   let sourceReady = false;
-  source.onload = () => { sourceReady = true; draw(performance.now()); };
+  const sourceLoaded = new Promise((done) => {
+    source.onload = () => { sourceReady = true; draw(performance.now()); done(); };
+    source.onerror = done;
+  });
+  source.src = "assets/intro-cyanotype.jpg?v=2";
 
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const NAME = "Sophia";
@@ -189,9 +192,11 @@
 
   layout();
   draw(performance.now());
-  (document.fonts ? Promise.all([document.fonts.load(`700 100px ${NAME_FONT}`), document.fonts.load(`9px ${MONO}`)]) : Promise.resolve()).finally(() => {
+  (document.fonts ? Promise.all([document.fonts.load(`700 100px ${NAME_FONT}`), document.fonts.load(`9px ${MONO}`), document.fonts.load(`400 16px Inter`), document.fonts.load(`800 16px Inter`)]) : Promise.resolve()).then(() => sourceLoaded).finally(() => {
     layout();
     draw(performance.now());
+    // everything is ready: show the name, wall, text and header together
+    requestAnimationFrame(() => document.documentElement.classList.remove("intro-loading"));
     if (!reduceMotion) requestAnimationFrame(loop);
   });
 })();
